@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>엑셀 하나씩</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: 조용하고 빠른 도구. 읽을거리 없이 손부터.
+IDEA: 엑셀 시트 — 초록 리본, 선택된 셀 테두리.
+PICTURE: 지금 할 일 카드 하나 + 큰 키 칩.
+COLOUR and TYPE: 엑셀 초록 #107c41, 흰 바탕. Noto Sans KR.
+LAYOUT: 한 열 640px, 상단 초록 띠 + 탭 3개.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111513);--ink:light-dark(#18201b,#e7efe9);--sub:light-dark(#5f6b63,#9aa8a0);--line:light-dark(#dfe5e1,#29312c);--soft:light-dark(#f3f7f4,#1a211d);--g:#107c41;--g2:light-dark(#0b5c30,#38b26c);--red:light-dark(#c4314b,#ff7a8e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--g);color:#fff;padding:18px max(5vw,16px) 0}
+.wrap{max-width:640px;margin:0 auto}
+h1{margin:0 0 14px;font-size:22px;font-weight:900;letter-spacing:-.02em;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+h1 small{font-size:13px;font-weight:500;opacity:.85}
+nav{display:flex;gap:4px}
+nav button{flex:1;border:0;background:transparent;color:#fff;font:700 16px "Noto Sans KR";padding:12px 0;border-radius:8px 8px 0 0;opacity:.75;cursor:pointer;min-height:44px}
+nav button[aria-selected=true]{background:var(--bg);color:var(--g2);opacity:1}
+button:focus-visible{outline:3px solid #ffd84d;outline-offset:2px}
+main{padding:20px max(5vw,16px) 60px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:18px}
+.bar i{display:block;height:100%;background:var(--g)}
+.item{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.item input{width:22px;height:22px;accent-color:var(--g);flex:none;cursor:pointer}
+.k{font:500 14px "JetBrains Mono",monospace;background:var(--soft);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:3px 8px;white-space:nowrap;flex:none;max-width:60%;overflow:hidden;text-overflow:ellipsis}
+.item span:last-child{color:var(--sub);font-size:15px}
+.grp{font-size:13px;color:var(--g2);font-weight:700;margin:18px 0 2px}
+.grp:first-child{margin-top:0}
+.empty{text-align:center;padding:48px 0;color:var(--sub)}
+.btn{border:0;background:var(--g);color:#fff;font:700 16px "Noto Sans KR";padding:12px 20px;border-radius:10px;min-height:48px;cursor:pointer}
+.btn.ghost{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.35;cursor:default}
+.link{border:0;background:none;color:var(--sub);font:14px "Noto Sans KR";text-decoration:underline;cursor:pointer;padding:10px 0;min-height:44px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.top .n{font-weight:700;color:var(--g2);font-size:14px;text-align:center}
+.arr{border:1px solid var(--line);background:var(--bg);color:var(--ink);width:44px;height:44px;border-radius:10px;font-size:18px;cursor:pointer;flex:none}
+.arr:disabled{opacity:.3;cursor:default}
+h2{font-size:26px;line-height:1.15;margin:0 0 12px;letter-spacing:-.02em;font-weight:900}
+.dots{display:flex;gap:4px;margin-bottom:18px}
+.dots i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.dots i.on{background:var(--g)}
+.box{border:2px solid var(--g);border-radius:4px;padding:18px;margin:0 0 18px;position:relative}
+.box::after{content:"";position:absolute;right:-5px;bottom:-5px;width:8px;height:8px;background:var(--g);border:2px solid var(--bg)}
+.box h3{margin:0 0 8px;font-size:15px;color:var(--g2)}
+.sn{font-size:13px;font-weight:700;color:var(--g2);margin-bottom:6px}
+.do{font-size:20px;font-weight:500;line-height:1.5;margin:0;min-height:60px}
+.hint{margin-top:16px}
+.hint .k{font-size:22px;font-weight:700;padding:8px 16px;border-radius:10px;border-bottom-width:4px;max-width:100%}
+.keys .item{cursor:default;padding:7px 0}
+.pts{margin:0 0 18px;padding:0;list-style:none}
+.pts li{padding:5px 0 5px 18px;position:relative;color:var(--sub)}
+.pts li::before{content:"";position:absolute;left:2px;top:14px;width:7px;height:7px;background:var(--g);border-radius:1px}
+code{font:500 15px "JetBrains Mono",monospace;background:var(--soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.copy{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.copy .btn{padding:8px 14px;min-height:44px;font-size:15px}
+.ok{color:var(--g2);font-size:14px;font-weight:700}
+textarea{width:100%;height:110px;font:13px "JetBrains Mono",monospace;margin-top:6px;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+.act{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.act .btn:last-child{flex:1;max-width:260px;margin-left:auto}
+.done{font-size:15px;color:var(--g2);font-weight:700;margin-bottom:6px}
+.q{font-size:22px;font-weight:700;line-height:1.4;min-height:96px;margin:8px 0 22px;text-wrap:balance}
+.ox{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ox button{font:900 48px "Noto Sans KR";height:110px;border-radius:14px;border:2px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+.ox button:disabled{cursor:default}
+.ox .right{border-color:var(--g);background:var(--g);color:#fff}
+.ox .wrong{border-color:var(--red);color:var(--red)}
+.fb{margin:18px 0;min-height:52px}
+.fb b{display:block}
+.score{color:var(--sub);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.tile{aspect-ratio:1;position:relative;border:2px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;padding:0;display:grid;place-items:center;color:var(--ink)}
+.tile .no{position:absolute;top:5px;left:7px;font:700 13px "JetBrains Mono",monospace;color:var(--sub)}
+.tile .sub{position:absolute;bottom:4px;right:6px;font-size:11px;font-weight:700;color:var(--red);white-space:nowrap}
+.tile svg{width:52%;height:52%}
+.tile svg path{fill:light-dark(#d4dbd6,#3a433e)}
+.tile.star{border-color:#f2c230}
+.tile.star svg path{fill:#ffc83d;stroke:#d99a00;stroke-width:1.2;stroke-linejoin:round}
+.tile.now{border-color:var(--g);box-shadow:0 0 0 2px var(--g) inset}
+.tile.lock{opacity:.35;cursor:default}
+.gl{font-size:14px;color:var(--sub);margin:0 0 12px}
+.back{border:0;background:none;color:var(--g2);font:700 15px "Noto Sans KR";padding:8px 0;min-height:44px;cursor:pointer}
+.res{font-size:44px;font-weight:900;margin:8px 0}
+.timer{font:700 22px "JetBrains Mono",monospace;color:var(--g2)}
+.ml{padding-left:22px;margin:0}.ml>li{padding:10px 0;border-bottom:1px solid var(--line)}.ml>li:last-child{border:0}.ml .item{border:0;padding:0}
+.ans{margin-top:8px;width:100%;max-width:260px;font:16px "Noto Sans KR";padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+.ans:focus{outline:2px solid var(--g);border-color:var(--g)}
+.sub2{font-size:14px;color:var(--red);margin-top:4px}
+.dbox{background:var(--soft);border-radius:8px;padding:14px 16px;margin-top:16px;font-size:15px}
+.dbox ol{padding-left:20px;margin:8px 0 0}.dbox li{padding:5px 0}
+.ft{border-collapse:collapse;margin-top:6px;width:100%}.ft th{width:2.4em;text-align:left;color:var(--g2);font:700 13px "JetBrains Mono",monospace;padding:4px 0;vertical-align:top}.ft td{padding:4px 6px 4px 0}.ft code{font-size:13px;user-select:all}
+.dbox .k{font-size:13px;padding:1px 6px}
+.dbox li>code{white-space:nowrap;display:inline-block;margin:2px 0}
+.why{margin-top:14px;border-top:1px dashed var(--line);padding-top:8px}.why summary{cursor:pointer;color:var(--g2);font-weight:700;font-size:15px;min-height:32px;list-style:none;display:inline-flex;align-items:center;gap:6px}.why summary::-webkit-details-marker{display:none}.why summary::before{content:'?';display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--g);color:#fff;font-size:12px}.why[open] summary::before{content:'−'}.why p{margin:6px 0 0;font-size:15px;line-height:1.6}
+.note{display:block;font-size:13px;color:var(--sub);margin-top:2px}
+@media (max-width:380px){.tile .sub{font-size:10px;right:3px}}
+@media (prefers-reduced-motion:no-preference){.box.step{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>엑셀 하나씩 <small id="prog"></small></h1>
+<nav role="tablist">
+<button role="tab" data-t="learn" aria-selected="true">배우기</button>
+<button role="tab" data-t="ox" aria-selected="false">OX</button>
+<button role="tab" data-t="list" aria-selected="false">체크리스트</button>
+</nav>
+</div></header>
+<main><div class="wrap" id="view"></div></main>
+
+<script>
+{
+const DATA={
+'명단':`번호\t이름\t부서\t직급\t연수시간\t제출\t신청금액
+1\t김민지\t총무과\t주무관\t12\tO\t150000
+2\t이준호\t재무과\t주무관\t8\tX\t80000
+3\t박서연\t교육과정과\t장학사\t15\tO\t210000
+4\t최도윤\t학생지원과\t주무관\t6\tO\t50000
+5\t정하은\t총무과\t사무관\t20\tX\t300000
+6\t강지훈\t재무과\t주무관\t10\tO\t120000
+7\t윤수아\t교육과정과\t주무관\t4\tX\t40000
+8\t임태현\t학생지원과\t장학사\t18\tO\t250000
+9\t한예린\t총무과\t주무관\t9\tO\t90000
+10\t오승민\t재무과\t사무관\t14\tX\t180000
+11\t서지우\t교육과정과\t주무관\t7\tO\t70000
+12\t신유진\t학생지원과\t주무관\t11\tO\t130000`,
+'내선표':`부서\t내선
+총무과\t1201
+재무과\t1305
+교육과정과\t2110
+학생지원과\t2215`};
+
+const L=[
+{t:'셀과 입력',
+x:[['엑셀 켜고 새 통합 문서 열기',''],['A1 클릭 → <code>이름</code> 입력 → 오른쪽 칸으로','Tab',0,'A1 = A열 1행. 셀 이름은 항상 <b>열(알파벳) + 행(숫자)</b> 순서예요. 지금 셀 주소는 왼쪽 위 <b>이름 상자</b>에 보여요.'],['B1에 <code>부서</code> 입력 → 아래 칸으로','Enter',0,'Tab으로 오른쪽으로 가며 입력하다 Enter를 치면, 그 줄을 시작한 열의 다음 행으로 돌아가요.'],['A2~A4에 아무 이름 3개 입력','Enter'],['A2 클릭 → <b>F2 키</b>로 수정 모드 → 끝에 <code>님</code> 붙이고 Enter','F2',0,'그냥 타자를 치면 원래 내용이 <b>지워지고</b> 새로 써져요. 기존 내용에 덧붙이려면 F2 키(또는 셀 더블클릭)로 수정 모드에 들어가야 해요.'],['A5에 아무거나 치다가 취소','Esc',0,'Esc는 <b>입력 중일 때만</b> 취소돼요. 이미 Enter를 쳤으면 Ctrl+Z로 되돌려요.'],['되돌리기 → 다시 실행','Ctrl+Z → Ctrl+Y'],['<code>엑셀연습</code> 이름으로 저장','Ctrl+S',0,'처음 저장할 때만 이름을 묻고, 그다음부터는 Ctrl+S 한 번이면 바로 덮어써요.']],
+p:['칸 하나 = 셀, 이름은 열+행 (A1)','수정은 F2, 취소는 Esc','저장은 수시로'],
+k:[['Enter','입력 후 아래로'],['Tab','입력 후 오른쪽으로'],['F2','셀 수정 모드'],['Esc','입력 취소'],['Ctrl+Z','되돌리기'],['Ctrl+Y','다시 실행'],['Ctrl+S','저장']],
+q0:[['셀 수정 모드로 들어가는 키는 F2다',1,'F2 = 수정 모드'],['Ctrl+Y는 되돌린 걸 다시 살린다',1,'Ctrl+Z의 반대'],['Tab을 누르면 아래 셀로 내려간다',0,'Tab은 오른쪽, Enter가 아래']]},
+
+{t:'빠르게 이동·선택',d:'명단',
+x:[['새 시트에 실습 데이터 만들기 (아래 순서)','',1],['A1에서 맨 아래로 점프','Ctrl+↓',0,'데이터가 이어진 곳의 <b>끝</b>까지 가요. 중간에 빈칸이 있으면 빈칸 앞에서 멈춰요. 그래서 빈칸 찾을 때도 써요.'],['맨 오른쪽으로 점프','Ctrl+→'],['A1로 돌아가기','Ctrl+Home'],['마지막 셀로','Ctrl+End',0,'데이터 영역의 <b>맨 오른쪽 아래</b> 칸이에요. 표가 어디까지인지 확인할 때 써요.'],['A1에서 A열 데이터만 끝까지 선택','Ctrl+Shift+↓',0,'Shift = "선택하면서 이동". Ctrl+↓로 점프하는 길을 전부 선택해요.'],['선택 풀기: 방향키 아무거나 한 번','방향키',0,'Esc로는 선택이 안 풀려요. 방향키를 누르면 풀리고 한 칸 이동해요. 자리 그대로 풀려면 Shift+Backspace.'],['아무 셀에서 그 행 전체 선택','Shift+Space'],['그 열 전체 선택','Ctrl+Space'],['이름 상자에 <code>C5</code> 입력 → Enter','이름 상자',0,'이름 상자 = 왼쪽 위, A열 바로 위 칸. 주소를 쳐서 바로 이동하거나 <code>A2:G13</code>처럼 범위를 쳐서 한 번에 선택해요.'],['전체 선택','Ctrl+A',0,'데이터 안에서 누르면 표 전체, 한 번 더 누르면 시트 전체.']],
+p:['Ctrl+방향키 = 데이터 끝까지 점프','Shift 더하면 점프하면서 선택'],
+k:[['Ctrl+방향키','데이터 끝으로 점프'],['Ctrl+Shift+방향키','끝까지 선택'],['Ctrl+Home','A1로'],['Ctrl+End','마지막 셀로'],['Ctrl+A','전체 선택'],['Shift+Space','행 전체 선택'],['Ctrl+Space','열 전체 선택'],['방향키','선택 풀기'],['이름 상자','주소로 이동·범위 선택']],
+q0:[['Ctrl+Home을 누르면 A1로 간다',1,'Ctrl+Home = A1'],['Ctrl+End는 데이터가 있는 마지막 셀로 간다',1,''],['Ctrl+Space는 행 전체를 선택한다',0,'Ctrl+Space는 열, Shift+Space가 행']]},
+
+{t:'채우기',d:'명단',
+x:[['H1에 <code>확인일</code> 입력',''],['H2에 오늘 날짜 넣기','Ctrl+;',0,'수식이 아니라 <b>오늘 날짜 값</b>이 들어가요. 내일 열어도 바뀌지 않아요.'],['H2 선택 → 오른쪽 아래 작은 점 더블클릭 → 끝까지 채워짐','핸들 더블클릭',0,'채우기 핸들 = 선택한 칸 오른쪽 아래 작은 네모. 더블클릭하면 <b>왼쪽 열에 데이터가 있는 데까지</b> 내려가요. 왼쪽이 비어 있으면 안 내려가요.'],['I2:I13 드래그 → <code>완료</code> 입력 → 한 번에 다 채우기','Ctrl+Enter',0,'그냥 Enter는 첫 칸에만 들어가요. Ctrl+Enter는 선택한 칸 <b>전부</b>에.'],['J2에 1, J3에 2 → 둘 선택 → 작은 점 더블클릭 (1~12)','핸들 더블클릭',0,'칸 하나(1)만 채우면 1이 복사돼요. 두 칸(1, 2)을 주면 "1씩 커진다"는 규칙을 보고 이어가요.'],['K2에 지금 시간','Ctrl+Shift+;'],['K2:K13 선택 → 위 칸 값으로 아래 채우기','Ctrl+D',0,'D = Down. 선택 범위 맨 위 칸 내용을 아래로 복사해요. 수식이면 주소도 같이 따라 내려가요.']],
+p:['셀 오른쪽 아래 작은 점 = 채우기 핸들','숫자 2개 주면 규칙대로 이어감'],
+k:[['핸들 더블클릭','끝까지 채우기'],['Ctrl+D','위 셀 내용 아래로'],['Ctrl+Enter','선택한 칸 전부 같은 값'],['Ctrl+;','오늘 날짜'],['Ctrl+Shift+;','지금 시간']],
+q0:[['Ctrl+;는 오늘 날짜를 넣는다',1,'Ctrl+; = 날짜'],['채우기 핸들은 셀 왼쪽 위에 있다',0,'오른쪽 아래 작은 점'],['Ctrl+Enter는 선택한 첫 칸에만 입력된다',0,'선택한 모든 칸에 같은 값']]},
+
+{t:'행·열 다루기',d:'명단',
+x:[['5행 아무 셀 → 행 전체 선택','Shift+Space',0,'행 전체를 잡고 삽입·삭제해야 표가 안 어긋나요. 칸 하나만 잡고 하면 "셀을 어느 쪽으로 밀까요?" 창이 떠요.'],['빈 행 삽입','Ctrl+Shift+='],['방금 그 행 삭제','Ctrl+-'],['A~G 열 머리글 드래그 → 머리글 사이 경계선 더블클릭','경계 더블클릭',0,'칸이 좁아서 <code>####</code>으로 보이는 숫자도 이걸로 해결돼요.'],['3행 아무 셀 → 행 숨기기','Ctrl+9'],['2행 선택 → Shift+↓ 로 4행까지 → 숨기기 취소','Ctrl+Shift+9',0,'숨긴 행은 선택이 안 돼서, <b>숨긴 곳 양옆을 같이</b> 잡아야 그 사이가 풀려요.'],['D열 아무 셀 → 열 숨기기','Ctrl+0'],['C열 선택 → Shift+→ 로 E열까지 → 숨기기 취소 (안 되면 Shift+F10 → U)','Ctrl+Shift+0',0,'윈도우 언어 전환 단축키와 겹쳐서 안 먹는 PC가 많아요. 그땐 Shift+F10(우클릭 메뉴) → U.'],['3행과 D열 다시 숨기기 → 전체 선택 → 메뉴로 숨기기 취소','Ctrl+A → Shift+F10 → U',0,'어디를 숨겼는지 모를 땐 전체 선택 후 숨기기 취소.']],
+p:['행/열 먼저 선택 → 삽입·삭제','숨긴 건 지운 게 아님','다시 보이려면 숨긴 곳 양옆을 같이 선택'],
+k:[['Ctrl+Shift+=','삽입'],['Ctrl+-','삭제'],['경계 더블클릭','열 너비 자동 맞춤'],['Ctrl+9','행 숨기기'],['Ctrl+0','열 숨기기'],['Ctrl+Shift+9','행 숨기기 취소'],['Ctrl+Shift+0','열 숨기기 취소'],['Shift+F10 → U','메뉴로 숨기기 취소']],
+q0:[['열 머리글 경계를 더블클릭하면 너비가 내용에 맞춰진다',1,'자동 맞춤'],['행을 숨기면 데이터가 삭제된다',0,'안 보일 뿐 그대로 있음']]},
+
+{t:'복사·붙여넣기',d:'명단',
+x:[['B2:B13 복사','Ctrl+C'],['L1에 붙여넣기','Ctrl+V',0,'붙여넣을 땐 <b>시작 칸 하나만</b> 클릭하세요. 여러 칸을 잡고 붙이면 그 크기만큼 반복해서 채워져요.'],['L열 이름을 잘라서 M1로 옮기기','Ctrl+X'],['A1:G1 복사 → A16 한 칸만 클릭 → 선택하여 붙여넣기 → <code>행/열 바꿈</code> 체크','Ctrl+Alt+V',0,'가로를 세로로(또는 반대로) 돌려 붙여요. 받은 자료 방향이 내 양식과 다를 때 하나씩 옮겨 적지 않으려고 써요.'],['G14에 <code>=SUM(G2:G13)</code> → 복사 → I1에 값만 붙여넣기','Ctrl+Alt+V → V',0,'그냥 붙이면 수식이 따라와서 주소가 엉뚱하게 바뀌어요. 값 붙여넣기 = <b>계산 결과 숫자만</b>. 우클릭 → V 와 같아요.'],['I1 클릭 → 위 fx 칸에 숫자만 있는지 확인','',0,'셀에 보이는 것과 fx 칸(수식 입력줄)의 내용은 다를 수 있어요. 진짜 내용은 항상 fx 칸에서 확인해요.'],['연습한 칸들 선택 → 지우기','Delete']],
+p:['그냥 붙여넣기 = 수식·서식까지 따라옴','값만 필요하면 선택하여 붙여넣기'],
+k:[['Ctrl+C / Ctrl+V','복사 / 붙여넣기'],['Ctrl+X','잘라내기(이동)'],['Ctrl+Alt+V','선택하여 붙여넣기'],['Ctrl+Alt+V → V','값만 붙여넣기']],
+q0:[['수식 결과만 옮기려면 값 붙여넣기를 쓴다',1,'Ctrl+Alt+V → 값'],['Ctrl+X는 복사와 똑같이 원본이 남는다',0,'잘라내기는 이동']]},
+
+{t:'서식',d:'명단',
+x:[['A1:G1 선택 → 굵게','Ctrl+B'],['G2:G13 선택 → 천 단위 쉼표','Ctrl+Shift+1',0,'숫자 <b>1 키</b>예요. 소수는 반올림해서 보여줘요(0.8 → 1). 값은 그대로.'],['G2:G13 선택한 채로 셀 서식 창 → 표시 형식 → 사용자 지정 → 형식 칸에 <code>#,##0"원"</code> → 확인','Ctrl+1',0,'<code>#,##0</code> = 쉼표 넣은 정수, <code>"원"</code> = 뒤에 글자 붙이기. 값은 숫자 그대로라 계산돼요. "원"을 셀에 직접 쳐 넣으면 글자가 돼서 합계가 안 돼요.'],['A1:G13 선택 → 바깥 테두리','Ctrl+Shift+7',0,'바깥 윤곽만 그려요. 안쪽 칸까지는 Ctrl+1 → 테두리 탭.'],['E1 칸 클릭 → <b>F2 키</b>로 수정 모드 → ← 키로 커서를 <code>연수</code> 뒤로 → 셀 안 줄바꿈 → Enter','Alt+Enter',0,'그냥 Enter는 입력이 끝나버려요. 셀 <b>안에서</b> 줄 바꾸려면 Alt+Enter.'],['K1 칸에 <code>0.8</code> 입력 → Enter → 다시 K1 클릭 → % 형식으로 바꾸기 → <code>80%</code>로 보이면 성공','Ctrl+Shift+5',0,'엑셀에서 100% = 1, 80% = 0.8. % 서식은 ×100 해서 보여줄 뿐 값은 0.8 그대로라 계산에 바로 쓸 수 있어요.'],['K1을 다시 원래 숫자로','Ctrl+Shift+`',0,'` 는 Esc 바로 아래, 숫자 1 왼쪽 키(~)예요. 숫자 서식을 전부 "일반"으로 되돌려요. 헷갈리면 Ctrl+1 → 일반.']],
+p:['서식은 거의 다 Ctrl+1 창에서','금액은 쉼표, 비율은 %'],
+k:[['Ctrl+1','셀 서식 창'],['Ctrl+B','굵게'],['Ctrl+Shift+1','천 단위 쉼표'],['Ctrl+Shift+5','% 형식'],['Ctrl+Shift+7','바깥 테두리'],['Alt+Enter','셀 안 줄바꿈'],['Ctrl+Shift+`','일반 서식으로 되돌리기']],
+q0:[['Ctrl+1은 셀 서식 창을 연다',1,'Ctrl+1 = 서식'],['셀 안에서 줄바꿈은 그냥 Enter다',0,'Alt+Enter']]},
+
+{t:'수식 첫걸음',d:'명단',
+x:[['G14 클릭 → 자동 합계 → Enter','Alt+=',0,'위쪽 숫자를 자동으로 잡아 <code>=SUM(G2:G13)</code>을 만들어 줘요. 범위가 맞는지 보고 Enter.'],['E14에 평균 <code>=AVERAGE(E2:E13)</code>','=AVERAGE',0,'<code>E2:E13</code>의 <b>:</b> 는 "부터 ~까지" (12칸). 쉼표는 "그리고": <code>=SUM(E2,E5)</code>는 두 칸만.'],['E15 <code>=MAX(E2:E13)</code>, E16 <code>=MIN(E2:E13)</code>','=MAX / =MIN'],['E2를 99로 바꾸기 → 아래 결과 바뀌는지 보기','',0,'수식은 숫자가 아니라 <b>칸을 가리켜요</b>. 원본 칸이 바뀌면 결과도 따라 바뀌어요. <code>=12+8</code>처럼 숫자를 직접 쓰면 안 바뀌어요.'],['수식 보기 켜기 → 다시 눌러 끄기','Ctrl+`',0,'칸마다 결과 대신 수식이 보여요. 남이 만든 파일이 어떻게 계산되는지 볼 때 유용해요.']],
+p:['수식은 항상 = 로 시작','셀 주소를 쓰면 값 바뀌면 자동 계산'],
+k:[['Alt+=','자동 합계'],['=SUM(범위)','합계'],['=AVERAGE(범위)','평균'],['=MAX / =MIN','최댓값 / 최솟값'],['Ctrl+`','수식 보기']],
+q0:[['수식은 =로 시작해야 한다',1,'= 없으면 글자 취급'],['Ctrl+`를 누르면 결과 대신 수식이 보인다',1,'한 번 더 누르면 원래대로'],['Alt+=는 평균을 낸다',0,'Alt+= 는 합계']]},
+
+{t:'절대참조 $',d:'명단',
+x:[['J1에 <code>지원율</code>, K1에 <code>0.8</code>',''],['H2에 <code>=G2*K1</code> → 작은 점 더블클릭 → 아래가 0으로 나오는 것 확인','',0,'H2만 정상이고 H3부터 0이에요. 왜인지 다음 단계에서 봐요.'],['H3 클릭 → fx 칸 보기 → <code>=G3*K2</code>','',0,'수식을 아래로 채우면 <b>주소도 한 칸씩 같이 내려가요</b>(상대참조). G3은 맞는데 K2는 빈칸이라 0. 지원율은 K1 <b>한 칸만</b> 봐야 하는데 따라 내려간 게 문제예요.'],['H2 클릭 → <b>F2 키</b> → 커서를 K1 바로 뒤로 → F4 한 번 → <code>=G2*$K$1</code>','F4',0,'<b>$는 바로 뒤에 오는 것을 고정</b>해요. $K = K열 고정, $1 = 1행 고정. $K$1은 둘 다 고정이라 어디로 채워도 K1만 봐요.'],['다시 작은 점 더블클릭 → H3 fx 보기 → <code>=G3*$K$1</code>','핸들 더블클릭',0,'G는 따라 내려가고(G3) K1은 고정. 이게 정답 모양이에요: <b>줄마다 달라야 할 칸은 $ 없이, 다 같이 쓰는 한 칸만 $</b>.'],['H2 → <b>F2 키</b> → K1 뒤에서 F4를 계속 눌러보기 → Esc','F4',0,'누를 때마다 <code>$K$1 → K$1 → $K1 → K1</code> 순서로 돌아요. 원하는 모양에서 멈추면 돼요.'],['실험 ①: H2를 <code>=G2*$K1</code> 로 → 아래로 채우기 → 다시 0','',0,'$K1은 <b>열만</b> 고정. 아래로 채우면 행(1)이 움직여서 K2, K3… → 0. 아래로 채울 땐 <b>숫자(행) 앞에 $</b>가 있어야 해요. K$1도 OK.'],['실험 ②: H2를 <code>=$G$2*$K$1</code> 로 → 아래로 채우기','',0,'이번엔 전부 같은 값. 고정하면 안 되는 G2까지 고정해서 모든 줄이 G2 금액만 계산했어요. <b>$를 아무 데나 붙이면 에러 없이 조용히 틀려요.</b> 그래서 더 위험해요.'],['H2를 <code>=G2*$K$1</code> 로 고치고 다시 채우기 → K1을 0.5로 바꿔보기','',0,'지원율이 바뀌면 K1 한 칸만 고치면 전체가 다시 계산돼요. 이게 $ 고정을 쓰는 이유예요.'],['아무 셀 굵게 → 다른 셀 클릭 → 마지막 작업 반복','F4',0,'수식 입력 중이 아닐 때 F4는 "방금 한 작업 한 번 더". 굵게·색칠·행 삽입 반복에 편해요.']],
+p:['수식을 채우면 주소도 따라 움직임 (상대참조)','$ 바로 뒤가 고정: $K = 열, $1 = 행','다 같이 쓰는 한 칸(지원율·단가)만 $K$1','줄마다 달라야 할 칸에 $ 붙이면 전부 같은 값 — 에러 없이 틀림'],
+k:[['F4','$ 고정 (수식 입력 중)'],['$K$1','행·열 모두 고정'],['F4','마지막 작업 반복 (수식 밖)'],['K$1','행만 고정 (아래로 채워도 OK)'],['$K1','열만 고정 (아래로 채우면 움직임)']],
+q0:[['$K$1은 끌어내려도 K1을 계속 가리킨다',1,'$ = 고정'],['F4는 수식 입력 중에 셀 주소를 지운다',0,'F4는 $ 붙이기']]},
+
+{t:'개수 세기',d:'명단',
+x:[['J2에 인원수 <code>=COUNTA(B2:B13)</code>','=COUNTA',0,'"빈칸이 아닌 칸" 수 = 명단 인원 셀 때 써요.'],['J3에 제출 인원 <code>=COUNTIF(F2:F13,"O")</code>','=COUNTIF',0,'<code>(어디서, 무엇을)</code> 순서. 조건이 글자면 <b>" "로 감싸요</b>. 안 감싸면 엑셀이 O를 칸 이름으로 착각해요.'],['J4에 총무과 인원 <code>=COUNTIF(C2:C13,"총무과")</code>','=COUNTIF'],['J5에 10시간 이상 <code>=COUNTIF(E2:E13,">=10")</code>','=COUNTIF',0,'비교 조건도 " " 안에: <code>">=10"</code> 10 이상, <code>">10"</code> 10 초과, <code>"<>X"</code> X가 아닌 것.'],['J6에 <code>=COUNT(B2:B13)</code> → 0인 이유 생각해보기','=COUNT',0,'COUNT는 <b>숫자 칸만</b> 세요. B열은 이름(글자)이라 0. 글자까지 세려면 COUNTA.']],
+p:['COUNTA = 빈칸 아닌 칸 수','COUNTIF = 조건 맞는 칸 수, 조건은 " " 안에','COUNT는 숫자만 셈'],
+k:[['=COUNTA(범위)','빈칸 아닌 개수'],['=COUNT(범위)','숫자 개수'],['=COUNTIF(범위,조건)','조건 개수']],
+q0:[['COUNTIF는 조건에 맞는 칸의 개수를 센다',1,''],['COUNT는 글자가 든 칸도 센다',0,'숫자만. 글자까지는 COUNTA']]},
+
+{t:'조건 합계',d:'명단',
+x:[['J2에 재무과 금액 합 <code>=SUMIF(C2:C13,"재무과",G2:G13)</code>','=SUMIF',0,'<code>(조건 볼 범위, 조건, 더할 범위)</code> = "C열이 재무과인 줄의 G열을 더해라".'],['J3에 총무과+제출O 합 <code>=SUMIFS(G2:G13,C2:C13,"총무과",F2:F13,"O")</code>','=SUMIFS',0,'SUMIFS는 <b>더할 범위가 맨 앞</b>, 그 뒤로 (범위, 조건) 쌍을 원하는 만큼. SUMIF와 순서가 달라서 많이 틀려요.'],['L2~L5에 부서 4개 입력',''],['M2에 <code>=SUMIF($C$2:$C$13,L2,$G$2:$G$13)</code> → 아래로 채우기','F4',0,'범위(C2:C13, G2:G13)는 모든 줄이 같은 범위를 봐야 하니 $ 고정. L2는 줄마다 L3, L4…로 바뀌어야 하니 $ 없이. 8번 레슨 규칙 그대로예요.']],
+p:['SUMIF = 조건 맞는 것만 더하기','조건 여러 개는 SUMIFS (합계 범위가 맨 앞)'],
+k:[['=SUMIF(조건범위,조건,합계범위)','조건 합계'],['=SUMIFS(합계범위,조건범위,조건,…)','조건 여러 개']],
+q0:[['SUMIFS는 합계 범위를 맨 앞에 쓴다',1,'SUMIF와 순서가 다름'],['조건이 2개면 SUMIF를 두 번 쓰는 수밖에 없다',0,'SUMIFS 하나로 됨']]},
+
+{t:'IF와 IFERROR',d:'명단',
+x:[['H1에 <code>이수</code>, H2에 <code>=IF(E2>=10,"이수","미이수")</code> → 채우기','=IF',0,'<code>=IF(조건, 맞으면, 틀리면)</code>. E2가 10 이상이면 "이수", 아니면 "미이수". 결과가 글자면 " "로 감싸요.'],['I2에 <code>=IF(F2="X","독촉","")</code> → 채우기','=IF',0,'<code>""</code> = 아무것도 없는 빈칸. 해당 없는 줄을 깔끔하게 비워둘 때 써요.'],['J2에 <code>=G2/0</code> → #DIV/0! 에러 확인','',0,'0으로는 나눌 수 없어서 생기는 에러예요. 데이터가 빈 줄에서 자주 나와요.'],['J2를 <code>=IFERROR(G2/0,"-")</code> 로 바꾸기','=IFERROR',0,'<code>(원래 수식, 에러일 때 보여줄 것)</code>. 에러를 고치는 게 아니라 <b>가리는</b> 거예요. 진짜 실수까지 숨길 수 있으니 필요한 곳에만.']],
+p:['IF(조건, 맞으면, 틀리면)','빈칸은 ""','에러 대신 깔끔하게 IFERROR'],
+k:[['=IF(조건,참,거짓)','조건 분기'],['=IFERROR(수식,대신값)','에러 숨기기'],['""','빈칸']],
+q0:[['IF 결과로 빈칸을 보이게 하려면 ""를 쓴다',1,''],['IFERROR는 에러를 고쳐서 맞는 답을 계산해준다',0,'에러 자리에 대신 값을 보여줄 뿐']]},
+
+{t:'찾아오기 XLOOKUP',d:'명단',d2:'내선표',
+x:[['명단 옆 J1부터 내선표 입력 (아래 표)','',2],['H1에 <code>내선</code>',''],['H2에 <code>=XLOOKUP(C2,$J$2:$J$5,$K$2:$K$5)</code> → 채우기','=XLOOKUP',0,'<code>(찾을 값, 어디서 찾을지, 어디서 가져올지)</code>. C2(부서)를 J열에서 찾아 같은 줄의 K열(내선)을 가져와요. 모든 줄이 같은 내선표를 봐야 하니 범위에 $.'],['#NAME? 이 뜨면 대신 <code>=VLOOKUP(C2,$J$2:$K$5,2,FALSE)</code>','=VLOOKUP',0,'#NAME? = 엑셀이 함수 이름을 몰라요(구버전). VLOOKUP은 <code>(찾을 값, 표 전체, 몇 번째 열, FALSE)</code>. 2 = 표의 2번째 열. FALSE = <b>정확히 같은 것만</b>. 빼먹으면 엉뚱한 값이 나와요.']],
+p:['다른 표에서 값 가져오기 = 명단 매칭','XLOOKUP 안 되면 VLOOKUP + FALSE'],
+k:[['=XLOOKUP(값,찾을범위,결과범위)','찾아오기'],['=VLOOKUP(값,표,열번호,FALSE)','구버전 찾아오기']],
+q0:[['VLOOKUP 마지막에 FALSE를 넣으면 정확히 일치하는 값만 찾는다',1,''],['XLOOKUP은 모든 엑셀 버전에서 된다',0,'2021/365부터. 안 되면 VLOOKUP']]},
+
+{t:'표·정렬·필터',d:'명단',
+x:[['데이터 안 아무 칸 → 표 만들기 → 확인','Ctrl+T',0,'표로 만들면 머리글에 필터 화살표가 붙고, 아래에 줄을 추가하면 서식·수식이 자동으로 따라와요.'],['연수시간 머리글 화살표 → 내림차순','',0,'내림차순 = 큰 것부터. 표 안에서 정렬하면 <b>한 줄 전체가 같이</b> 움직여요. 한 열만 선택해서 정렬하면 이름과 숫자 짝이 깨져요.'],['제출 머리글 클릭 → 필터 메뉴 열기 → X만 체크','Alt+↓'],['다시 모두 선택',''],['필터 끄기 → 다시 켜기','Ctrl+Shift+L',0,'필터는 안 보이게 할 뿐 지운 게 아니에요. 행 번호가 파란색이면 필터가 걸려 있다는 표시.']],
+p:['Ctrl+T 하면 정렬·필터가 바로 붙음','필터는 숨길 뿐 지우지 않음'],
+k:[['Ctrl+T','표 만들기'],['Ctrl+Shift+L','필터 켜기/끄기'],['Alt+↓','필터 메뉴 열기']],
+q0:[['필터로 숨긴 행은 삭제된 것이 아니다',1,''],['Ctrl+Shift+L은 표를 만든다',0,'필터. 표는 Ctrl+T']]},
+
+{t:'데이터 정리',d:'명단',
+x:[['H2에 <code>직원1 주무관</code> 입력 → H3 클릭 → 빠른 채우기','Ctrl+E',0,'예시 하나를 보고 "B열 이름 + 띄어쓰기 + D열 직급" 규칙을 알아내서 나머지를 채워요. 결과는 수식이 아니라 값이에요.'],['C열 복사 → L1 붙여넣기 → 데이터 → 중복된 항목 제거 → 부서 4개만 남기기','중복 제거',0,'같은 값은 첫 번째만 남고 나머지가 지워져요. 원본에서 하면 원본이 지워지니 <b>복사본에서</b> 해요.'],['N1에 <code>직원1/총무과</code> → 데이터 → 텍스트 나누기 → 구분 기호 → 기타 <code>/</code>','텍스트 나누기',0,'"/"를 기준으로 옆 칸들로 나눠요. 오른쪽 칸에 데이터가 있으면 덮어쓰니 빈 열에서 해요.']],
+p:['예시 하나 → Ctrl+E 로 나머지 자동','중복 제거로 목록 뽑기','한 칸에 몰린 건 텍스트 나누기'],
+k:[['Ctrl+E','빠른 채우기'],['데이터 → 중복된 항목 제거','중복 제거'],['데이터 → 텍스트 나누기','칸 나누기']],
+q0:[['Ctrl+E는 예시를 보고 패턴대로 채운다',1,'빠른 채우기'],['중복 제거는 다른 시트 데이터까지 같이 지운다',0,'선택한 범위만']]},
+
+{t:'조건부 서식·드롭다운',d:'명단',
+x:[['F2:F13 → 홈 → 조건부 서식 → 셀 강조 규칙 → 같음 → <code>X</code>','조건부 서식',0,'값은 그대로, <b>모양만</b> 바뀌어요. X를 O로 고치면 색도 자동으로 사라져요.'],['G2:G13 → 조건부 서식 → 데이터 막대','조건부 서식'],['F2:F13 → 데이터 → 데이터 유효성 검사 → 목록 → 원본 <code>O,X</code>','데이터 유효성 검사',0,'원본은 쉼표로 구분, 공백 없이. 칸 옆에 드롭다운 화살표가 생겨요.'],['F2 칸에 <code>A</code> 입력 → 막히는지 확인','',0,'목록에 없는 값은 막혀요. 취합 양식에 걸어두면 "o", "0", "제출" 같은 제각각 입력을 막을 수 있어요.']],
+p:['조건 맞는 칸만 색칠 = 조건부 서식','입력을 목록으로 제한 = 데이터 유효성 검사'],
+k:[['홈 → 조건부 서식','조건 색칠'],['데이터 → 데이터 유효성 검사','드롭다운'],['원본: O,X','쉼표로 목록']],
+q0:[['데이터 유효성 검사로 드롭다운 목록을 만들 수 있다',1,''],['조건부 서식은 셀 값을 바꾼다',0,'값은 그대로, 모양만']]},
+
+{t:'피벗 테이블',d:'명단',
+x:[['데이터 안 클릭 → 삽입 → 피벗 테이블 → 새 워크시트','피벗 테이블',0,'원본은 그대로 두고 <b>새 시트에 요약표</b>를 만들어요.'],['부서 → 행 칸, 신청금액 → 값 칸으로 끌기','',0,'행 = 세로로 나열할 기준(부서별 한 줄), 값 = 계산할 숫자(기본은 합계). SUMIF 4개 쓴 결과가 끌어다 놓기 한 번에 나와요.'],['제출 → 열 칸으로','',0,'열 = 가로로 나눌 기준. 부서 × 제출(O/X) 교차표가 돼요.'],['값의 합계 클릭 → 값 필드 설정 → 개수','',0,'금액 합이 아니라 "몇 명인지"가 필요할 때.'],['원본 금액 하나 바꾸기 → 피벗 클릭 → 새로 고침','Alt+F5',0,'피벗은 자동으로 안 바뀌어요. 원본을 고쳤으면 꼭 새로 고침.']],
+p:['수식 없이 부서별·항목별 집계','원본 바뀌면 새로 고침'],
+k:[['삽입 → 피벗 테이블','만들기'],['값 필드 설정','합계 ↔ 개수'],['Alt+F5','새로 고침']],
+q0:[['피벗 테이블은 원본이 바뀌면 새로 고침해야 반영된다',1,''],['피벗 테이블을 쓰려면 SUMIF를 먼저 써야 한다',0,'끌어다 놓기만']]},
+
+{t:'틀 고정·인쇄',d:'명단',
+x:[['B2 클릭 → 보기 → 틀 고정 → 틀 고정','틀 고정',0,'<b>선택한 칸의 위쪽 행과 왼쪽 열</b>이 고정돼요. B2 → 1행 + A열. 머리글(1행)만 고정하려면 A2에서.'],['아래·오른쪽으로 스크롤해서 1행·A열 고정 확인',''],['인쇄 미리보기','Ctrl+P'],['설정 → 한 페이지에 모든 열 맞추기','',0,'열이 다음 장으로 넘어가 잘리는 걸 막아요. 글자가 너무 작아지면 용지 방향을 가로로.'],['Esc → 페이지 레이아웃 → 인쇄 제목 → 반복할 행 <code>$1:$1</code>','인쇄 제목',0,'<code>$1:$1</code> = 1행부터 1행까지. 여러 장 인쇄할 때 모든 장 맨 위에 머리글이 반복돼요.']],
+p:['선택 셀의 위·왼쪽이 고정','인쇄 전엔 꼭 미리보기'],
+k:[['보기 → 틀 고정','머리글 고정'],['Ctrl+P','인쇄 미리보기'],['페이지 레이아웃 → 인쇄 제목','매 쪽 머리글 반복']],
+q0:[['B2에서 틀 고정하면 1행과 A열이 고정된다',1,'선택 셀의 위·왼쪽'],['Ctrl+P는 바로 인쇄를 시작한다',0,'미리보기가 먼저']]},
+
+{t:'시트·찾기·바꾸기',d:'명단',
+x:[['새 시트 만들기','Shift+F11'],['시트 오가기','Ctrl+PageUp/Down'],['시트 탭 더블클릭 → 이름 <code>요약</code>',''],['명단 시트 → <code>총무과</code> → 모두 찾기','Ctrl+F',0,'모두 찾기를 누르면 아래에 결과 목록이 나오고, 클릭하면 그 칸으로 가요.'],['총무과 → 총무행정과 모두 바꾸기','Ctrl+H',0,'<b>모두 바꾸기 전에 "다음 찾기"로 한두 개 확인</b>하세요. "총무과장" 같은 글자 속 총무과도 같이 바뀌어요. 잘못되면 Ctrl+Z.'],['<code>엑셀연습_완료</code> 로 다른 이름 저장','F12',0,'원본은 그대로 두고 복사본으로 저장. 받은 파일 손대기 전에 습관처럼 하면 좋아요.']],
+p:['시트 이동도 키보드로','찾기 Ctrl+F, 바꾸기 Ctrl+H'],
+k:[['Shift+F11','새 시트'],['Ctrl+PageUp/Down','시트 이동'],['Ctrl+F','찾기'],['Ctrl+H','바꾸기'],['F12','다른 이름으로 저장']],
+q0:[['Ctrl+H는 찾아 바꾸기다',1,''],['Shift+F11은 시트를 삭제한다',0,'새 시트 추가']]}
+];
+
+const QS=[
+[['C5는 C열 5행 셀이다',1,'열 먼저, 행 나중'],['셀 주소는 행 번호를 먼저 쓴다 (예: 5C)',0,'열 먼저: C5'],['Enter를 누르면 입력 후 아래 칸으로 간다',1,''],['Tab을 누르면 입력 후 아래 칸으로 간다',0,'Tab은 오른쪽'],['셀 수정 모드로 들어가는 키는 F2다',1,''],['입력 중 Esc를 누르면 입력한 내용이 취소된다',1,''],['Ctrl+Z는 저장이다',0,'되돌리기. 저장은 Ctrl+S'],['Ctrl+Y는 되돌린 걸 다시 살린다',1,'Ctrl+Z의 반대'],['저장 단축키는 Ctrl+S다',1,'']],
+[['Ctrl+↓를 누르면 데이터가 있는 맨 아래로 점프한다',1,''],['Ctrl+→는 한 칸만 오른쪽으로 간다',0,'데이터 끝까지 점프'],['Ctrl+Shift+↓는 아래로 끝까지 선택한다',1,''],['Ctrl+Home을 누르면 A1로 간다',1,''],['Ctrl+End는 시트의 맨 끝 칸으로 간다',0,'데이터가 있는 마지막 셀'],['Ctrl+A는 전체 선택이다',1,''],['Shift+Space는 행 전체를 선택한다',1,''],['Ctrl+Space는 행 전체를 선택한다',0,'열 전체. 행은 Shift+Space'],['선택을 풀려면 Esc를 누른다',0,'방향키. Esc는 입력 취소'],['이름 상자에 A2:G13을 치고 Enter를 누르면 그 범위가 선택된다',1,'']],
+[['채우기 핸들은 셀 오른쪽 아래 작은 점이다',1,''],['채우기 핸들을 더블클릭하면 옆 데이터 끝까지 채워진다',1,''],['1, 2를 입력하고 둘을 선택해 채우면 3, 4, 5…로 이어진다',1,''],['Ctrl+D는 위 셀 내용을 아래로 채운다',1,''],['Ctrl+D는 오른쪽 셀 내용을 왼쪽으로 채운다',0,'위 → 아래'],['Ctrl+Enter는 선택한 칸 모두에 같은 값을 넣는다',1,''],['Ctrl+;는 오늘 날짜를 넣는다',1,''],['Ctrl+Shift+;는 오늘 날짜를 넣는다',0,'지금 시간']],
+[['Ctrl+Shift+=는 행이나 열을 삽입한다',1,''],['Ctrl+-는 선택한 행이나 열을 삭제한다',1,''],['삽입·삭제 전에는 행이나 열을 먼저 선택하는 게 좋다',1,'Shift+Space / Ctrl+Space'],['열 머리글 경계를 더블클릭하면 너비가 내용에 맞춰진다',1,''],['Ctrl+9는 열을 숨긴다',0,'행. 열은 Ctrl+0'],['Ctrl+0은 열을 숨긴다',1,''],['행을 숨기면 데이터가 삭제된다',0,'안 보일 뿐 그대로'],['Ctrl+Shift+9는 숨긴 행을 다시 보이게 한다',1,''],['숨긴 행을 다시 보이게 하려면 그 바로 위 한 줄만 선택하면 된다',0,'숨긴 곳 양옆을 같이 선택'],['Ctrl+Shift+0이 안 먹으면 Shift+F10 → U로 숨기기 취소할 수 있다',1,'윈도우 단축키와 겹칠 때']],
+[['Ctrl+C는 복사, Ctrl+V는 붙여넣기다',1,''],['Ctrl+X로 잘라 붙이면 원래 자리는 비게 된다',1,'이동'],['그냥 붙여넣기 하면 서식은 따라오지 않는다',0,'수식·서식까지 따라옴'],['Ctrl+Alt+V는 선택하여 붙여넣기 창을 연다',1,''],['수식 결과만 옮기려면 Ctrl+Alt+V → V (값)',1,''],['선택하여 붙여넣기에서 행/열 바꿈을 체크하면 가로가 세로로 바뀐다',1,''],['값 붙여넣기한 칸에는 원래 수식이 그대로 남아 있다',0,'숫자만 남음']],
+[['Ctrl+1은 셀 서식 창을 연다',1,''],['Ctrl+B는 굵게다',1,''],['Ctrl+Shift+1은 천 단위 쉼표 형식이다',1,''],['Ctrl+Shift+5는 % 형식이다',1,''],['0.8에 % 형식을 주면 0.8%로 보인다',0,'80%'],['Ctrl+Shift+7은 안쪽 칸까지 모든 테두리를 그린다',0,'바깥 테두리만'],['셀 안에서 줄바꿈은 Alt+Enter다',1,''],['숫자 서식을 바꾸면 셀 값 자체도 바뀐다',0,'보이는 모양만'],['Ctrl+Shift+`는 숫자 서식을 일반으로 되돌린다',1,'` 는 숫자 1 왼쪽 키'],['금액 뒤에 "원"을 직접 쳐서 넣어도 합계 계산이 된다',0,'글자가 돼서 계산 안 됨. 사용자 지정 서식으로']],
+[['수식은 =로 시작해야 한다',1,'= 없으면 글자 취급'],['Alt+=는 자동 합계다',1,''],['=SUM(E2:E13)은 E2부터 E13까지 더한다',1,''],['=AVERAGE는 합계를 구한다',0,'평균'],['=MAX는 가장 큰 값, =MIN은 가장 작은 값이다',1,''],['수식이 가리키는 셀 값을 바꾸면 결과도 자동으로 바뀐다',1,''],['Ctrl+`를 누르면 결과 대신 수식이 보인다',1,'한 번 더 누르면 원래대로'],['E2:E13의 :는 E2부터 E13까지라는 뜻이다',1,'']],
+[['수식을 아래로 채우면 셀 주소도 한 칸씩 따라 내려간다',1,''],['$K$1은 아래로 채워도 계속 K1을 가리킨다',1,''],['=G2*K1을 아래로 채우면 다음 칸은 =G3*K1이 된다',0,'=G3*K2가 돼서 깨짐'],['수식 입력 중 F4를 누르면 $가 붙는다',1,''],['수식 밖에서 F4를 누르면 마지막 작업을 반복한다',1,''],['$는 키보드로 직접 입력하면 안 된다',0,'직접 써도 됨. F4는 편할 뿐'],['$는 바로 뒤에 오는 열 또는 행을 고정한다',1,'$K = 열, $1 = 행'],['=G2*$K1을 아래로 채우면 계속 K1을 가리킨다',0,'$K1은 열만 고정. 아래로 채우면 K2, K3…'],['=G2*K$1을 아래로 채우면 계속 K1을 가리킨다',1,'행(1)이 고정돼서 OK'],['=$G$2*$K$1을 아래로 채우면 줄마다 다른 금액으로 계산된다',0,'G2까지 고정돼서 전부 같은 값'],['F4를 누를 때마다 $K$1 → K$1 → $K1 → K1 순으로 바뀐다',1,'']],
+[['COUNTA는 빈칸이 아닌 칸 수를 센다',1,''],['COUNT는 글자가 든 칸도 센다',0,'숫자만. 글자까지는 COUNTA'],['COUNTIF는 조건에 맞는 칸 수를 센다',1,''],['=COUNTIF(F2:F13,"O")는 O라고 적힌 칸 수다',1,''],['조건 글자는 큰따옴표 없이 써도 된다',0,'" " 안에'],['10 이상이라는 조건은 ">=10"으로 쓴다',1,'']],
+[['SUMIF는 조건에 맞는 것만 더한다',1,''],['SUMIF 순서는 (조건범위, 조건, 합계범위)다',1,''],['SUMIFS는 합계 범위를 맨 앞에 쓴다',1,'SUMIF와 순서가 다름'],['조건이 2개면 SUMIF를 두 번 쓰는 수밖에 없다',0,'SUMIFS 하나로 됨'],['조건을 셀에 적어두고 그 셀을 조건으로 써도 된다',1,''],['부서별 표를 아래로 채울 때 범위에 $가 없어도 결과가 맞다',0,'범위가 밀려서 틀어짐']],
+[['=IF(조건, 맞을 때, 틀릴 때) 순서다',1,''],['IF 결과가 글자면 " "로 감싼다',1,''],['IF 결과로 빈칸을 보이게 하려면 ""를 쓴다',1,''],['=IF(E2>=10,"이수","미이수")에서 E2가 10이면 미이수다',0,'10 이상 → 이수'],['0으로 나누면 #DIV/0! 에러가 난다',1,''],['IFERROR는 에러 자리에 대신 값을 보여준다',1,''],['IFERROR는 에러를 고쳐서 맞는 답을 계산해준다',0,'대신 값만 보여줌']],
+[['XLOOKUP은 다른 표에서 값을 찾아온다',1,''],['XLOOKUP 순서는 (찾을 값, 찾을 범위, 가져올 범위)다',1,''],['XLOOKUP은 모든 엑셀 버전에서 된다',0,'2021/365부터'],['#NAME?은 엑셀이 함수 이름을 모를 때 뜬다',1,'XLOOKUP 안 되면 VLOOKUP'],['VLOOKUP 마지막에 FALSE를 넣으면 정확히 일치하는 값만 찾는다',1,''],['VLOOKUP 세 번째 값은 가져올 열이 표에서 몇 번째인지다',1,''],['찾을 범위에 $ 없이 아래로 채워도 항상 결과가 맞다',0,'범위가 밀림'],['VLOOKUP 끝의 FALSE를 빼먹어도 결과는 항상 같다',0,'엉뚱한 값이 나올 수 있음']],
+[['Ctrl+T는 표를 만든다',1,''],['Ctrl+Shift+L은 표를 만든다',0,'필터 켜기/끄기'],['필터로 숨긴 행은 삭제된 것이 아니다',1,''],['머리글 칸에서 Alt+↓를 누르면 필터 메뉴가 열린다',1,''],['내림차순 정렬은 큰 값이 위로 온다',1,'']],
+[['Ctrl+E는 예시를 보고 패턴대로 채운다',1,'빠른 채우기'],['빠른 채우기는 예시 없이도 알아서 채운다',0,'예시 하나 필요'],['중복된 항목 제거는 데이터 탭에 있다',1,''],['중복 제거는 다른 시트 데이터까지 같이 지운다',0,'선택한 범위만'],['텍스트 나누기는 한 칸 내용을 구분 기호로 여러 칸에 나눈다',1,'']],
+[['조건부 서식은 조건에 맞는 칸만 색칠한다',1,''],['조건부 서식은 셀 값을 바꾼다',0,'모양만'],['데이터 막대는 조건부 서식 안에 있다',1,''],['데이터 유효성 검사로 드롭다운 목록을 만들 수 있다',1,''],['드롭다운 원본은 O,X처럼 쉼표로 적는다',1,''],['드롭다운에 없는 값도 그냥 입력된다',0,'막힘']],
+[['피벗 테이블은 삽입 탭에서 만든다',1,''],['피벗 테이블을 쓰려면 SUMIF를 먼저 써야 한다',0,'끌어다 놓기만'],['부서를 행 칸에 넣으면 부서별로 한 줄씩 나온다',1,''],['값 필드 설정에서 합계를 개수로 바꿀 수 있다',1,''],['원본이 바뀌면 피벗은 새로 고침해야 반영된다',1,''],['피벗 새로 고침 단축키는 Alt+F5다',1,'']],
+[['틀 고정은 보기 탭에 있다',1,''],['B2에서 틀 고정하면 1행과 A열이 고정된다',1,'선택 셀의 위·왼쪽'],['A2에서 틀 고정하면 A열이 고정된다',0,'1행만 고정'],['Ctrl+P는 바로 인쇄를 시작한다',0,'미리보기가 먼저'],['열이 잘리면 한 페이지에 모든 열 맞추기를 쓴다',1,''],['인쇄 제목 반복할 행에 $1:$1을 넣으면 매 쪽 1행이 반복된다',1,'']],
+[['Shift+F11은 새 시트를 만든다',1,''],['Ctrl+PageDown은 다음 시트로 간다',1,''],['시트 이름은 탭을 더블클릭해서 바꾼다',1,''],['Ctrl+F는 찾기, Ctrl+H는 바꾸기다',1,''],['모두 바꾸기를 하면 Ctrl+Z로 되돌릴 수 없다',0,'되돌릴 수 있음'],['F12는 다른 이름으로 저장이다',1,''],['총무과를 모두 바꾸면 "총무과장" 속 총무과도 바뀐다',1,'먼저 다음 찾기로 확인']]
+];
+L.forEach((l,i)=>l.q=QS[i]);
+let S={done:[],hide:[],cur:0,step:0,oxDone:[],oxWrong:{}};
+try{const s=JSON.parse(localStorage.getItem('xl2'));if(s)S=Object.assign(S,s)}catch(e){}
+S.tab='learn';
+if(!S.oxv){S.oxDone=[];S.oxWrong={};S.oxv=2}
+const save=()=>{try{localStorage.setItem('xl2',JSON.stringify(S))}catch(e){}};
+const V=document.getElementById('view');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const next=()=>{for(let i=0;i<L.length;i++)if(!S.done.includes(i))return i;return -1};
+const steps=l=>l.d&&!l.x.some(s=>s[2]===1)?[['새 시트에 실습 데이터 만들기 (아래 순서)','',1],...l.x]:l.x;
+const Q=L.flatMap((l,li)=>l.q.map(q=>({t:q[0],a:q[1],e:q[2],li})));
+const FIN=L.length,FIN_N=40;
+const SETS=L.map((_,li)=>Q.map((q,i)=>q.li===li?i:-1).filter(i=>i>=0));SETS.push(Q.map((_,i)=>i));
+const setOpen=k=>k<FIN?S.done.includes(k):S.done.length===L.length;
+const star=()=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>`;
+let lmode='grid',omode='grid',play=null,showHidden=false,resetArm=false;
+
+function list(){
+  const done=[...S.done].sort((a,b)=>a-b);
+  if(!done.length){V.innerHTML=`<div class="empty"><p>아직 배운 게 없어요</p><button class="btn" data-t="learn">배우러 가기</button></div>`;return}
+  let html='',hid=0;
+  done.forEach(li=>{
+    const rows=L[li].k.map((k,j)=>{const id=li+'-'+j,h=S.hide.includes(id);if(h)hid++;if(h&&!showHidden)return'';
+      return `<label class="item"><input type="checkbox" data-id="${id}" ${h?'checked':''}><span class="k">${esc(k[0])}</span><span>${esc(k[1])}</span></label>`}).join('');
+    if(rows)html+=`<div class="grp">${li+1}. ${esc(L[li].t)}</div>`+rows;
+  });
+  V.innerHTML=(html||`<div class="empty">전부 외웠어요</div>`)+
+  `<div class="top" style="margin-top:14px">${hid?`<button class="link" data-act="hidden">${showHidden?'숨긴 것 감추기':'숨긴 것 '+hid+'개 보기'}</button>`:'<span></span>'}<button class="link" data-act="reset">${resetArm?'정말 초기화? 한 번 더':'처음부터'}</button></div>`;
+}
+
+function learnGrid(){
+  const nx=next();
+  V.innerHTML=`<p class="gl">${S.done.length} / ${L.length}</p><div class="grid">${L.map((l,i)=>{
+    const d=S.done.includes(i),now=i===nx,lock=!d&&!now;
+    return `<button class="tile${d?' star':''}${now?' now':''}${lock?' lock':''}" ${lock?'disabled':''} data-open="${i}" aria-label="레슨 ${i+1} ${esc(l.t)}"><span class="no">${i+1}</span>${star(d)}</button>`}).join('')}${(()=>{const op=S.oxDone.includes(FIN),ps=S.mission&&S.mission.pass;return `<button class="tile${ps?' star':''}${op&&!ps?' now':''}${op?'':' lock'}" ${op?'':'disabled'} data-mission="1" aria-label="실전 미션"><span class="no">실전</span>${star()}</button>`})()}</div><p class="gl" style="margin-top:14px">실전: OX 종합까지 끝내면 열려요 · 열 때마다 새 과제</p>`;
+}
+
+function learn(){
+  if(lmode==='grid')return learnGrid();
+  if(lmode==='mission')return mission();
+  const i=S.cur,l=L[i],st=steps(l),n=st.length,k=Math.min(S.step,n);
+  const dots=Array.from({length:n+1},(_,j)=>`<i class="${j<=k?'on':''}"></i>`).join('');
+  let body;
+  if(k<n){
+    const [txt,key,fl,why]=st[k];
+    const cp=fl===1?dataBox(LSPEC):fl===2?`<div class="dbox"><div class="copy" style="margin:0 0 10px"><button class="btn ghost" data-copy="내선표">내선표 복사</button><span class="ok" id="ok"></span></div><div id="fallback"></div><table class="ft"><tr><th>J</th><td><code>부서</code></td><td><code>내선</code></td></tr>${LEXT.map((e,i)=>`<tr><th>${i+2}</th><td>${e[0]}</td><td>${e[1]}</td></tr>`).join('')}</table></div>`:'';
+    body=`<div class="box step"><div class="sn">할 일 ${k+1} / ${n}</div><p class="do">${txt}</p>${key?`<div class="hint"><span class="k">${esc(key)}</span></div>`:''}${why?`<details class="why"><summary>왜?</summary><p>${why}</p></details>`:''}${cp}</div>
+    <div class="act"><button class="btn ghost" data-st="-1" ${k===0?'disabled':''}>이전</button><button class="btn" data-st="1">${k===n-1?'다 했어요':'했어요 →'}</button></div>`;
+  }else{
+    body=`<div class="done">⭐ 레슨 ${i+1} 끝 · 체크리스트에 추가됨</div>
+    <div class="box"><h3>오늘 손에 익힌 것</h3><div class="keys">${l.k.map(x=>`<div class="item"><span class="k">${esc(x[0])}</span><span>${esc(x[1])}</span></div>`).join('')}</div></div>
+    <ul class="pts">${l.p.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+    <div class="act"><button class="btn ghost" data-back="1">목록</button>${next()>=0?`<button class="btn" data-open="${next()}">다음 레슨 →</button>`:''}</div>`;
+  }
+  V.innerHTML=`<button class="back" data-back="1">← 목록</button><h2>${i+1}. ${esc(l.t)}</h2><div class="dots">${dots}</div>${body}`;
+}
+
+function oxGrid(){
+  V.innerHTML=`<p class="gl">레슨별 OX · ${S.oxDone.length} / ${SETS.length}</p><div class="grid">${SETS.map((_,k)=>{
+    const d=S.oxDone.includes(k),open=setOpen(k),w=(S.oxWrong[k]||[]).length;
+    return `<button class="tile${d?' star':''}${open&&!d?' now':''}${open?'':' lock'}" ${open?'':'disabled'} data-set="${k}" aria-label="OX 세트 ${k+1}"><span class="no">${k<FIN?k+1:'종합'}</span>${star(d)}${w?`<span class="sub">오답 ${w}</span>`:''}</button>`}).join('')}</div>
+  <p class="gl" style="margin-top:14px">레슨을 끝내면 같은 번호가 열려요 · 종합은 전부 끝내면</p>`;
+}
+
+function startSet(k,only){
+  const sh=a=>[...a].sort(()=>Math.random()-.5);
+  const list=only&&only.length?only:k===FIN?sh(SETS[k]).slice(0,FIN_N):SETS[k];
+  play={k,list:[...list].sort(()=>Math.random()-.5),i:0,wrong:[],ans:false,retry:!!(only&&only.length)};
+  omode='play';
+}
+
+function ox(){
+  if(omode==='grid')return oxGrid();
+  const p=play,n=p.list.length;
+  if(p.i<n){
+    const q=Q[p.list[p.i]];
+    V.innerHTML=`<button class="back" data-oback="1">← 목록</button><div class="top"><span class="n">${p.k<FIN?'레슨 '+(p.k+1):'종합'}${p.retry?' · 오답':''} · ${p.i+1} / ${n}</span></div>
+    <div class="q">${esc(q.t)}</div><div class="ox"><button data-ans="1">O</button><button data-ans="0">X</button></div><div class="fb" id="fb"></div>
+    <div class="act"><span></span><button class="btn" data-act="nextq" id="nq" hidden>${p.i===n-1?'결과 보기':'다음'}</button></div>`;
+    return;
+  }
+  const w=p.wrong,right=n-w.length;
+  if(!w.length&&!S.oxDone.includes(p.k))S.oxDone.push(p.k);
+  if(w.length)S.oxWrong[p.k]=w;else delete S.oxWrong[p.k];
+  save();
+  V.innerHTML=`<button class="back" data-oback="1">← 목록</button>
+  <div class="res">${w.length?right+' / '+n:'⭐ '+n+' / '+n}</div>
+  ${w.length?`<div class="box"><h3>틀린 문제</h3><ul class="pts wl">${w.map(qi=>`<li>${esc(Q[qi].t)} → <b>${Q[qi].a?'O':'X'}</b>${Q[qi].e?' · '+esc(Q[qi].e):''}</li>`).join('')}</ul></div>`:'<p class="gl">별 획득</p>'}
+  <div class="act">${w.length?`<button class="btn ghost" data-oback="1">목록</button><button class="btn" data-retry="${p.k}">오답 다시 풀기</button>`:`<button class="btn ghost" data-oback="1">목록</button>${SETS[p.k+1]&&setOpen(p.k+1)?`<button class="btn" data-set="${p.k+1}">다음 OX →</button>`:''}`}</div>`;
+}
+
+const MLIM=900;
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[rnd(0,a.length-1)],shuf=a=>[...a].sort(()=>Math.random()-.5);
+const THEMES=[{t:'연수 신청 명단',n:'연수시간',nr:[2,24],f:'제출',m:'신청금액',mr:[3,40]},{t:'출장 정산 명단',n:'출장일수',nr:[1,10],f:'증빙',m:'출장비',mr:[5,60]},{t:'물품 구매 요청',n:'수량',nr:[1,30],f:'승인',m:'구매금액',mr:[2,90]},{t:'교육 참가 명단',n:'참석횟수',nr:[1,12],f:'설문',m:'교재비',mr:[1,15]}];
+let M=null,mTimer=null;
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function specRows(sp){
+  const R=[];for(let i=1;i<=sp.N;i++){
+    R.push({no:i,nm:'직원'+i,d:sp.depts[(i*sp.c.k+sp.c.b)%4],r:i%4===0?'사무관':'주무관',
+      n:(i*sp.n.k+sp.n.b)%(sp.n.hi-sp.n.lo+1)+sp.n.lo,f:(i*sp.f.k+sp.f.b)%10<7?'O':'X',
+      m:((i*sp.m.k+sp.m.b)%(sp.m.hi-sp.m.lo+1)+sp.m.lo)*10000})}
+  return R;
+}
+function specCells(sp){
+  return [['A2','=ROW()-1'],['B2','="직원"&A2'],['C2',`=CHOOSE(MOD(A2*${sp.c.k}+${sp.c.b},4)+1,${sp.depts.map(d=>'"'+d+'"').join(',')})`],
+  ['D2','=IF(MOD(A2,4)=0,"사무관","주무관")'],['E2',`=MOD(A2*${sp.n.k}+${sp.n.b},${sp.n.hi-sp.n.lo+1})+${sp.n.lo}`],
+  ['F2',`=IF(MOD(A2*${sp.f.k}+${sp.f.b},10)<7,"O","X")`],['G2',`=(MOD(A2*${sp.m.k}+${sp.m.b},${sp.m.hi-sp.m.lo+1})+${sp.m.lo})*10000`]];
+}
+function dataBox(sp,ext){
+  const last=sp.N+1;
+  DATA['실습 데이터']=sp.hdr.join('\t')+'\n'+specRows(sp).map(r=>[r.no,r.nm,r.d,r.r,r.n,r.f,r.m].join('\t')).join('\n');
+  if(ext)DATA['내선표']='부서\t내선\n'+ext.map(e=>e.join('\t')).join('\n');
+  return `<div class="dbox"><div class="copy" style="margin:0 0 10px"><button class="btn ghost" data-copy="실습 데이터">데이터 복사</button>${ext?'<button class="btn ghost" data-copy="내선표">내선표 복사</button>':''}<span class="ok" id="ok"></span></div><div id="fallback"></div><p class="gl" style="margin:0 0 4px">같은 PC면 복사 → A1에 붙여넣기. 안 되면 아래처럼 만들기</p><b>실습 데이터 만들기</b><ol>
+  <li>새 시트 A1~G1에 머리글: ${sp.hdr.map(h=>`<code>${esc(h)}</code>`).join(' ')}</li>
+  <li>2행에 수식 입력 <span class="note">MOD = 나눗셈 나머지. 숫자를 섞는 용도라 뜻은 몰라도 돼요</span><table class="ft">${specCells(sp).map(c=>`<tr><th>${c[0]}</th><td><code>${esc(c[1])}</code></td></tr>`).join('')}</table></li>
+  <li>이름 상자에 <code>A2:G${last}</code> → Enter → <span class="k">Ctrl+D</span> <span class="note">이름 상자 = 왼쪽 위 A열 위 칸. 어려우면 A2~G${last} 드래그</span></li>
+  <li><span class="k">Ctrl+A</span> → <span class="k">Ctrl+C</span> → <span class="k">Ctrl+Alt+V</span> → 값 → 확인 <span class="note">수식을 지우고 숫자만 남겨요. 안 하면 정렬·삽입할 때 값이 바뀌어요. 우클릭 → V 도 같아요</span></li>
+  ${ext?`<li>J1부터 내선표 입력<table class="ft"><tr><th>J</th><td><code>부서</code></td><td><code>내선</code></td></tr>${ext.map((e,i)=>`<tr><th>${i+2}</th><td>${esc(e[0])}</td><td>${e[1]}</td></tr>`).join('')}</table></li>`:''}
+  </ol><p class="gl" style="margin:6px 0 0">저장해두면 다음 레슨에서 다시 써도 돼요</p></div>`;
+}
+const LSPEC={hdr:['번호','이름','부서','직급','연수시간','제출','신청금액'],depts:['총무과','재무과','교육과정과','학생지원과'],c:{k:3,b:1},n:{k:7,b:3,lo:2,hi:24},f:{k:3,b:2},m:{k:11,b:5,lo:3,hi:40},N:12};
+const LEXT=[['총무과',1201],['재무과',1305],['교육과정과',2110],['학생지원과',2215]];
+function makeMission(){
+  const th=pick(THEMES);
+  const depts=shuf(['총무과','재무과','교육과정과','학생지원과','시설과','정보화팀','인사팀','감사팀']).slice(0,4);
+  const N=rnd(18,24),co=(lo,hi)=>{const R=hi-lo+1;let k;do k=rnd(2,R-1);while(gcd(k,R)!==1);return{k,b:rnd(0,R-1),lo,hi}};
+  let sp,rows;
+  for(;;){
+    sp={hdr:['번호','이름','부서','직급',th.n,th.f,th.m],depts,N,c:{k:pick([1,3]),b:rnd(0,3)},n:co(...th.nr),f:{k:pick([1,3,7,9]),b:rnd(0,9)},m:co(...th.mr)};
+    rows=specRows(sp);
+    const mx=Math.max(...rows.map(r=>r.m)),dsum=depts.map(d=>rows.filter(r=>r.d===d).reduce((a,r)=>a+r.m,0)),dmx=Math.max(...dsum);
+    if(rows.filter(r=>r.m===mx).length===1&&dsum.filter(x=>x===dmx).length===1)break;
+  }
+  const ext=depts.map(d=>[d,rnd(1000,2999)]);
+  const {n,f,m}=th,sum=a=>a.reduce((x,r)=>x+r.m,0);
+  const NUM=[
+    ()=>({q:`${f} 칸이 O인 사람은 몇 명?`,a:rows.filter(r=>r.f==='O').length}),
+    ()=>{const d=pick(depts);return{q:`${d} 인원은 몇 명?`,a:rows.filter(r=>r.d===d).length}},
+    ()=>{const d=pick(depts);return{q:`${d}의 ${m} 합계는?`,a:sum(rows.filter(r=>r.d===d))}},
+    ()=>{const d=pick(depts);return{q:`${d} 중 ${f} 칸이 O인 사람의 ${m} 합계는?`,a:sum(rows.filter(r=>r.d===d&&r.f==='O'))}},
+    ()=>{const t=Math.round((th.nr[0]+th.nr[1])/2)+rnd(-2,2);return{q:`${n} 값이 ${t} 이상인 사람은 몇 명?`,a:rows.filter(r=>r.n>=t).length}},
+    ()=>({q:`${n} 평균은? (소수 첫째 자리까지)`,a:Math.round(rows.reduce((x,r)=>x+r.n,0)/N*10)/10,tol:.051}),
+    ()=>{const mx=Math.max(...rows.map(r=>r.m));return{q:`${m} 값이 가장 큰 사람의 이름은?`,a:rows.find(r=>r.m===mx).nm,txt:1}},
+    ()=>{const p=pick([50,60,70,80,90]);return{q:`빈 셀에 지원율 ${p}%를 적고 $로 고정해 지원액(${m}×지원율) 열을 만들면, 지원액 합계는?`,a:Math.round(sum(rows)*p/100)}},
+    ()=>{const ds=depts.map(d=>[d,sum(rows.filter(r=>r.d===d))]).sort((a,b)=>b[1]-a[1]);return{q:`부서별 ${m} 합계가 가장 큰 부서는? (피벗 추천)`,a:ds[0][0],txt:1}},
+    ()=>({q:`${f} 칸이 X인 사람의 ${m} 합계는?`,a:sum(rows.filter(r=>r.f==='X'))}),
+    ()=>{const d=pick(depts);return{q:`${d}의 ${n} 합계는?`,a:rows.filter(r=>r.d===d).reduce((x,r)=>x+r.n,0)}}
+  ];
+  const SELF=[
+    {q:`머리글 굵게 + ${m} 열 천 단위 쉼표`},{q:`${f} 칸이 X인 셀 빨간색 (조건부 서식)`},{q:`${f} 열에 O,X 드롭다운 (데이터 유효성 검사)`},
+    {q:`표로 만들고 ${n} 내림차순 정렬`},{q:`1행 틀 고정`},{q:`한 페이지에 모든 열 맞춰 인쇄 미리보기`},
+    {q:`J열 내선표로 XLOOKUP 써서 내선 열 채우기`,ext:1},{q:`${f} 칸이 X인 사람만 필터로 보기`}
+  ];
+  const tasks=[...shuf(NUM).slice(0,4).map(g=>Object.assign({k:'num'},g())),...shuf(SELF).slice(0,2).map(s=>Object.assign({k:'self'},s))];
+  M={th,N,sp,ext,tasks,t0:0,res:null,needExt:tasks.some(t=>t.ext)};
+}
+const mm=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+function tick(){const el=document.getElementById('tm');if(!el||!M||M.res){clearInterval(mTimer);mTimer=null;return}const s=Math.floor((Date.now()-M.t0)/1000);el.textContent=mm(s);el.style.color=s>MLIM?'var(--red)':''}
+function mission(){
+  const R=M.res,ms=S.mission||{};
+  const items=M.tasks.map((t,i)=>{
+    const st=R?(R.ok[i]?'✅':'❌'):'';
+    if(t.k==='num')return `<li><div>${st} ${esc(t.q)}</div><input class="ans" id="a${i}" ${t.txt?'':'inputmode="decimal"'} ${R?'disabled':''} value="${esc(R?R.v[i]:'')}" placeholder="답">${R&&!R.ok[i]?`<div class="sub2">정답 ${esc(t.txt?t.a:t.a.toLocaleString())}</div>`:''}</li>`;
+    return `<li><label class="item"><input type="checkbox" id="a${i}" ${R?'disabled':''} ${R&&R.v[i]?'checked':''}><span>${st} ${esc(t.q)}</span></label></li>`}).join('');
+  V.innerHTML=`<button class="back" data-back="1">← 목록</button>
+  <div class="top"><h2 style="margin:0">실전 미션</h2><span class="timer" id="tm">${R?mm(R.sec):'00:00'}</span></div>
+  <p class="gl">${esc(M.th.t)} ${M.N}명 · 힌트 없음 · 15분 안에${ms.best?` · 최고 ${mm(ms.best)}`:''}</p>
+  ${M.t0?`<div class="box"><ol class="ml">${items}</ol></div>`:dataBox(M.sp,M.needExt?M.ext:null)+`<div class="act"><span></span><button class="btn" data-mstart="1">데이터 다 만들었어요 · 시작</button></div>`}
+  ${R?`<div class="res" style="font-size:32px">${R.pass?'⭐ 통과 · 수료!':R.score+' / '+M.tasks.length+(R.sec>MLIM?' · 시간 초과':'')}</div>
+  <div class="act"><button class="btn ghost" data-back="1">목록</button><button class="btn" data-newm="1">새 과제</button></div>`:
+  (M.t0?`<div class="act"><span></span><button class="btn" data-grade="1">채점</button></div>`:'')}`;
+  if(M.t0&&!R&&!mTimer)mTimer=setInterval(tick,1000);
+}
+function grade(){
+  const sec=Math.floor((Date.now()-M.t0)/1000),v=[],ok=[];
+  M.tasks.forEach((t,i)=>{const el=document.getElementById('a'+i);
+    if(t.k==='self'){v.push(el.checked);ok.push(el.checked);return}
+    const raw=el.value.trim();v.push(raw);
+    if(t.txt)ok.push(raw.replace(/\s/g,'')===t.a);
+    else{const x=parseFloat(raw.replace(/[,원명\s]/g,''));ok.push(!isNaN(x)&&Math.abs(x-t.a)<=(t.tol||0))}});
+  const score=ok.filter(Boolean).length,pass=score===M.tasks.length&&sec<=MLIM;
+  M.res={v,ok,sec,score,pass};
+  const ms=S.mission||{};ms.tries=(ms.tries||0)+1;if(pass){ms.pass=1;if(!ms.best||sec<ms.best)ms.best=sec}S.mission=ms;
+  render();scrollTo(0,0);
+}
+function render(){
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===S.tab));
+  document.getElementById('prog').textContent='⭐ '+(S.done.length+S.oxDone.length+(S.mission&&S.mission.pass?1:0));
+  ({list,learn,ox})[S.tab]();save();
+}
+
+function copy(name){
+  const t=DATA[name],ok=document.getElementById('ok'),fb=document.getElementById('fallback');
+  const show=()=>{fb.innerHTML='<textarea readonly></textarea>';const ta=fb.firstChild;ta.value=t;ta.focus();ta.select();ok.textContent='전체 선택됨 → Ctrl+C'};
+  try{navigator.clipboard.writeText(t).then(()=>{ok.textContent=name+' 복사됨 → 엑셀에 Ctrl+V';fb.innerHTML=''},show)}catch(e){show()}
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,input');if(!b||b.disabled)return;
+  const d=b.dataset;
+  if(d.t){S.tab=d.t;lmode='grid';omode='grid';resetArm=false;render();scrollTo(0,0)}
+  else if(d.open!==undefined){const i=+d.open;if(i!==S.cur||S.done.includes(i))S.step=0;S.cur=i;lmode='lesson';S.tab='learn';render();scrollTo(0,0)}
+  else if(d.mission){makeMission();lmode='mission';render();scrollTo(0,0)}
+  else if(d.grade)grade();
+  else if(d.mstart){M.t0=Date.now();render();scrollTo(0,0)}
+  else if(d.newm){makeMission();render();scrollTo(0,0)}
+  else if(d.back){lmode='grid';render();scrollTo(0,0)}
+  else if(d.id){S.hide=b.checked?[...S.hide,d.id]:S.hide.filter(x=>x!==d.id);setTimeout(render,b.checked&&!showHidden?220:0)}
+  else if(d.st){const n=steps(L[S.cur]).length;S.step=Math.max(0,Math.min(n,S.step+ +d.st));if(S.step===n&&!S.done.includes(S.cur))S.done.push(S.cur);render()}
+  else if(d.copy)copy(d.copy);
+  else if(d.set!==undefined){startSet(+d.set);render();scrollTo(0,0)}
+  else if(d.retry!==undefined){startSet(+d.retry,S.oxWrong[+d.retry]);render()}
+  else if(d.oback){omode='grid';render();scrollTo(0,0)}
+  else if(d.ans!==undefined){
+    if(play.ans)return;play.ans=true;
+    const qi=play.list[play.i],q=Q[qi],right=+d.ans===q.a;if(!right)play.wrong.push(qi);
+    document.querySelectorAll('[data-ans]').forEach(x=>{x.disabled=true;if(+x.dataset.ans===q.a)x.classList.add('right');else if(x===b)x.classList.add('wrong')});
+    document.getElementById('fb').innerHTML=`<b style="color:var(${right?'--g2':'--red'})">${right?'정답':'틀림'}</b>${esc(q.e||'')}`;
+    document.getElementById('nq').hidden=false;
+  }
+  else if(d.act==='nextq'){play.i++;play.ans=false;render()}
+  else if(d.act==='hidden'){showHidden=!showHidden;render()}
+  else if(d.act==='reset'){if(resetArm){S={done:[],hide:[],cur:0,step:0,oxDone:[],oxWrong:{},tab:'list'};resetArm=false}else resetArm=true;render()}
+});
+render();
+}
+</script>
+</body>
+</html>
